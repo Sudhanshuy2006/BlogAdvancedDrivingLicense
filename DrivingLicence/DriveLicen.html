@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Driving License Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --success: #10b981;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border: #475569;
+            --shadow: rgba(0, 0, 0, 0.25);
+            --accent: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 10px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            margin: 5px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-error {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px var(--shadow);
+        }
+
+        .camera-section {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .camera-preview {
+            width: 300px;
+            height: 200px;
+            border-radius: 12px;
+            background: var(--bg-primary);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .camera-preview canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .photo-captured {
+            border: 3px solid var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .test-section {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .test-question {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .test-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .test-option {
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .test-option:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .test-option.selected {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .test-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .test-option.incorrect {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .license-card-container {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px;
+            padding: 2px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .license-card {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            border-radius: 18px;
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+        }
+
+        .license-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .license-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            z-index: 2;
+            position: relative;
+        }
+
+        .license-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .license-number {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .license-content {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 30px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .license-photo {
+            width: 120px;
+            height: 150px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 12px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .license-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .license-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .license-field {
+            margin-bottom: 15px;
+        }
+
+        .license-field label {
+            font-weight: 600;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .license-field span {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .qr-code {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-tertiary);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 5px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--error);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .status-valid {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-expired {
+            background: var(--error);
+            color: white;
+        }
+
+        .status-expiring {
+            background: var(--warning);
+            color: white;
+        }
+
+        .biometric-section {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .fingerprint-scanner {
+            width: 150px;
+            height: 150px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fingerprint-scanner:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .fingerprint-scanner.scanning {
+            animation: scan 2s infinite;
+        }
+
+        @keyframes scan {
+            0%, 100% { border-color: var(--primary); }
+            50% { border-color: var(--accent); box-shadow: 0 0 30px rgba(139, 92, 246, 0.5); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                margin-bottom: 5px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .license-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .license-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚗 Advanced Driving License Management</h1>
+            <p>Complete Biometric License Management & Verification System</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('apply')">Apply License</button>
+            <button class="nav-tab" onclick="showTab('test')">Theory Test</button>
+            <button class="nav-tab" onclick="showTab('practical')">Practical Test</button>
+            <button class="nav-tab" onclick="showTab('verify')">Verify License</button>
+            <button class="nav-tab" onclick="showTab('card')">License Card</button>
+            <button class="nav-tab" onclick="showTab('manage')">Manage</button>
+        </div>
+
+        <!-- Apply License Tab -->
+        <div id="apply" class="tab-content active">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">📋 License Application</h2>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="applicationProgress"></div>
+                </div>
+
+                <form id="applicationForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dateOfBirth">Date of Birth *</label>
+                            <input type="date" id="dateOfBirth" class="form-control" required onchange="validateAge()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="aadharNumber">Aadhar Number *</label>
+                            <input type="text" id="aadharNumber" class="form-control" placeholder="xxxx-xxxx-xxxx" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phoneNumber">Phone Number *</label>
+                            <input type="tel" id="phoneNumber" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="licenseType">License Type *</label>
+                            <select id="licenseType" class="form-control" required onchange="updateAgeRequirement()">
+                                <option value="">Select License Type</option>
+                                <option value="learner">Learner's License (16+ years)</option>
+                                <option value="motorcycle">Motorcycle License (18+ years)</option>
+                                <option value="car">Car License (18+ years)</option>
+                                <option value="commercial">Commercial License (21+ years)</option>
+                                <option value="heavy">Heavy Vehicle License (25+ years)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Address *</label>
+                            <textarea id="address" class="form-control" rows="2" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bloodGroup">Blood Group *</label>
+                            <select id="bloodGroup" class="form-control" required>
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Photo Capture Section -->
+                    <div class="camera-section">
+                        <h3>📸 Capture Photo</h3>
+                        <div class="camera-preview" id="cameraPreview">
+                            <div id="cameraPlaceholder">📷 Click to Capture Photo</div>
+                            <video id="videoStream" style="display: none;"></video>
+                            <canvas id="photoCanvas" style="display: none;"></canvas>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-primary" onclick="startCamera()">Start Camera</button>
+                            <button type="button" class="btn btn-success" onclick="capturePhoto()" id="captureBtn" style="display: none;">Capture Photo</button>
+                            <button type="button" class="btn btn-warning" onclick="retakePhoto()" id="retakeBtn" style="display: none;">Retake</button>
+                        </div>
+                    </div>
+
+                    <!-- Biometric Section -->
+                    <div class="biometric-section">
+                        <h3>👆 Biometric Verification</h3>
+                        <div class="fingerprint-scanner" id="fingerprintScanner" onclick="scanFingerprint()">
+                            👆
+                        </div>
+                        <p id="biometricStatus">Click to scan fingerprint</p>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn btn-primary" id="submitApplication" disabled>Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Theory Test Tab -->
+        <div id="test" class="tab-content">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">📚 Theory Test</h2>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="testProgress"></div>
+                </div>
+
+                <div id="testContainer">
+                    <div class="test-section">
+                        <h3>Test Instructions</h3>
+                        <ul style="margin-left: 20px; color: var(--text-secondary);">
+                            <li>Answer all 20 questions</li>
+                            <li>You need 16 correct answers to pass (80%)</li>
+                            <li>Each question has only one correct answer</li>
+                            <li>Time limit: 30 minutes</li>
+                        </ul>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="startTest()">Start Test</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="testResult" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Practical Test Tab -->
+        <div id="practical" class="tab-content">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">🚗 Practical Test</h2>
+                
+                <div class="test-section">
+                    <h3>Practical Test Evaluation</h3>
+                    <div id="practicalTestForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="vehicleCheck" onchange="updatePracticalScore()">
+                                    Vehicle Safety Check (10 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="reversePark" onchange="updatePracticalScore()">
+                                    Reverse Parking (15 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="parallelPark" onchange="updatePracticalScore()">
+                                    Parallel Parking (15 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="hillStart" onchange="updatePracticalScore()">
+                                    Hill Start (10 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="emergencyStop" onchange="updatePracticalScore()">
+                                    Emergency Stop (10 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="trafficRules" onchange="updatePracticalScore()">
+                                    Traffic Rules Following (20 points)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="smoothDriving" onchange="updatePracticalScore()">
+                                    Smooth Driving (20 points)
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 30px;">
+                            <h3>Score: <span id="practicalScore">0</span>/100</h3>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="practicalProgress"></div>
+                            </div>
+                            <button class="btn btn-success" onclick="completePracticalTest()" id="completePractical" disabled>Complete Test</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verify License Tab -->
+        <div id="verify" class="tab-content">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">🔍 License Verification</h2>
+                
+                <div class="form-group">
+                    <label for="verifyLicense">Enter License Number</label>
+                    <input type="text" id="verifyLicense" class="form-control" placeholder="DL123456789">
+                </div>
+                
+                <button class="btn btn-primary" onclick="verifyLicense()">Verify License</button>
+                
+                <div id="verificationResult"></div>
+            </div>
+        </div>
+
+        <!-- License Card Tab -->
+        <div id="card" class="tab-content">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">🪪 Digital License Card</h2>
+                
+                <div id="licenseCardContainer"></div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="downloadLicense()">Download Card</button>
+                    <button class="btn btn-success" onclick="printLicense()">Print Card</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Tab -->
+        <div id="manage" class="tab-content">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">📊 License Management</h2>
+                
+                <div class="form-group">
+                    <input type="text" id="searchLicenses" class="form-control" placeholder="Search licenses..." oninput="searchLicenses()">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-warning" onclick="exportData()">Export Data</button>
+                    <button class="btn btn-error" onclick="clearAllData()">Clear All</button>
+                </div>
+
+                <div id="licensesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        class AdvancedLicenseSystem {
+            constructor() {
+                this.licenses = this.loadData('licenses', []);
+                this.testResults = this.loadData('testResults', []);
+                this.currentTest = null;
+                this.testQuestions = this.generateTestQuestions();
+                this.currentQuestionIndex = 0;
+                this.testAnswers = [];
+                this.photoData = null;
+                this.biometricData = null;
+                this.init();
+            }
+
+            init() {
+                this.updateProgress();
+                this.renderLicensesList();
+                this.updateAgeRequirement();
+            }
+
+            loadData(key, defaultValue) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : defaultValue;
+                } catch {
+                    return defaultValue;
+                }
+            }
+
+            saveData(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                } catch (error) {
+                    this.showNotification('Error saving data', 'error');
+                }
+            }
+
+            generateLicenseNumber() {
+                const states = ['DL', 'MH', 'KA', 'TN', 'AP', 'UP'];
+                const state = states[Math.floor(Math.random() * states.length)];
+                const numbers = Math.floor(Math.random() * 900000000) + 100000000;
+                return `${state}${numbers}`;
+            }
+
+            generateTestQuestions() {
+                return [
+                    {
+                        question: "What is the maximum speed limit in residential areas?",
+                        options: ["30 km/h", "40 km/h", "50 km/h", "60 km/h"],
+                        correct: 0
+                    },
+                    {
+                        question: "When should you use your car's horn?",
+                        options: ["To express anger", "Only when necessary for safety", "In traffic jams", "At night"],
+                        correct: 1
+                    },
+                    {
+                        question: "What does a red traffic light mean?",
+                        options: ["Slow down", "Stop completely", "Proceed with caution", "Turn right only"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the minimum following distance in normal conditions?",
+                        options: ["1 second", "2 seconds", "3 seconds", "5 seconds"],
+                        correct: 2
+                    },
+                    {
+                        question: "When is it mandatory to wear a seatbelt?",
+                        options: ["Only on highways", "In the city only", "Always while driving", "Only at night"],
+                        correct: 2
+                    },
+                    {
+                        question: "What should you do when you see a school zone sign?",
+                        options: ["Maintain normal speed", "Reduce speed and be extra cautious", "Sound horn", "Stop immediately"],
+                        correct: 1
+                    },
+                    {
+                        question: "What does a yellow traffic light indicate?",
+                        options: ["Speed up to cross", "Prepare to stop", "Turn left only", "Proceed normally"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the legal blood alcohol limit for driving?",
+                        options: ["0.08%", "0.05%", "0.03%", "Zero tolerance"],
+                        correct: 3
+                    },
+                    {
+                        question: "When should you use hazard lights?",
+                        options: ["In heavy rain", "When parking illegally", "During emergency or breakdown", "In traffic jams"],
+                        correct: 2
+                    },
+                    {
+                        question: "What should you do at a stop sign?",
+                        options: ["Slow down and proceed", "Stop completely", "Sound horn and proceed", "Stop only if traffic is coming"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the correct way to handle aquaplaning?",
+                        options: ["Brake hard", "Accelerate", "Ease off accelerator and steer straight", "Turn steering wheel rapidly"],
+                        correct: 2
+                    },
+                    {
+                        question: "When should you check your mirrors?",
+                        options: ["Only when changing lanes", "Every few seconds", "Before starting the engine", "Only during parking"],
+                        correct: 1
+                    },
+                    {
+                        question: "What does a circular road sign with a red border mean?",
+                        options: ["Information", "Warning", "Prohibition", "Mandatory"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the correct position for your hands on the steering wheel?",
+                        options: ["12 and 6 o'clock", "10 and 2 o'clock", "9 and 3 o'clock", "Any comfortable position"],
+                        correct: 2
+                    },
+                    {
+                        question: "When should you dim your headlights?",
+                        options: ["Never", "When approaching oncoming traffic", "Only in city areas", "During daytime"],
+                        correct: 1
+                    },
+                    {
+                        question: "What should you do if your brakes fail?",
+                        options: ["Pump the brake pedal", "Pull handbrake gradually", "Shift to lower gear", "All of the above"],
+                        correct: 3
+                    },
+                    {
+                        question: "What is the purpose of ABS in vehicles?",
+                        options: ["Increase speed", "Prevent wheel lock-up", "Save fuel", "Reduce noise"],
+                        correct: 1
+                    },
+                    {
+                        question: "When should you signal before making a turn?",
+                        options: ["Just before turning", "30 meters before", "100 meters before", "After starting the turn"],
+                        correct: 2
+                    },
+                    {
+                        question: "What should you do when emergency vehicles approach?",
+                        options: ["Speed up", "Give way immediately", "Continue normally", "Sound horn"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the correct way to park on a hill?",
+                        options: ["Front wheels straight", "Turn wheels toward curb (downhill)", "Turn wheels away from curb (uphill)", "Both B and C"],
+                        correct: 3
+                    }
+                ];
+            }
+
+            calculateAge(dateOfBirth) {
+                const today = new Date();
+                const birthDate = new Date(dateOfBirth);
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDiff = today.getMonth() - birthDate.getMonth();
+                
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                
+                return age;
+            }
+
+            getMinAge(licenseType) {
+                const ageRequirements = {
+                    'learner': 16,
+                    'motorcycle': 18,
+                    'car': 18,
+                    'commercial': 21,
+                    'heavy': 25
+                };
+                return ageRequirements[licenseType] || 18;
+            }
+
+            validateAge() {
+                const dob = document.getElementById('dateOfBirth').value;
+                const licenseType = document.getElementById('licenseType').value;
+                
+                if (dob && licenseType) {
+                    const age = this.calculateAge(dob);
+                    const minAge = this.getMinAge(licenseType);
+                    
+                    if (age < minAge) {
+                        this.showNotification(`Minimum age for ${licenseType} license is ${minAge} years. Your age: ${age}`, 'error');
+                        return false;
+                    } else {
+                        this.showNotification(`Age verification passed. Your age: ${age}`, 'success');
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            updateAgeRequirement() {
+                const licenseType = document.getElementById('licenseType').value;
+                if (licenseType) {
+                    const minAge = this.getMinAge(licenseType);
+                    this.showNotification(`Minimum age requirement: ${minAge} years`, 'warning');
+                }
+            }
+
+            async startCamera() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { width: 300, height: 200 } 
+                    });
+                    
+                    const video = document.getElementById('videoStream');
+                    const placeholder = document.getElementById('cameraPlaceholder');
+                    const captureBtn = document.getElementById('captureBtn');
+                    
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    captureBtn.style.display = 'inline-block';
+                    
+                    video.play();
+                    this.videoStream = stream;
+                    
+                } catch (error) {
+                    this.showNotification('Camera access denied or not available', 'error');
+                }
+            }
+
+            capturePhoto() {
+                const video = document.getElementById('videoStream');
+                const canvas = document.getElementById('photoCanvas');
+                const context = canvas.getContext('2d');
+                const retakeBtn = document.getElementById('retakeBtn');
+                const captureBtn = document.getElementById('captureBtn');
+                const preview = document.getElementById('cameraPreview');
+                
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0);
+                
+                this.photoData = canvas.toDataURL('image/jpeg', 0.8);
+                
+                video.style.display = 'none';
+                canvas.style.display = 'block';
+                captureBtn.style.display = 'none';
+                retakeBtn.style.display = 'inline-block';
+                preview.classList.add('photo-captured');
+                
+                // Stop video stream
+                if (this.videoStream) {
+                    this.videoStream.getTracks().forEach(track => track.stop());
+                }
+                
+                this.updateProgress();
+                this.showNotification('Photo captured successfully!', 'success');
+            }
+
+            retakePhoto() {
+                const video = document.getElementById('videoStream');
+                const canvas = document.getElementById('photoCanvas');
+                const retakeBtn = document.getElementById('retakeBtn');
+                const preview = document.getElementById('cameraPreview');
+                
+                canvas.style.display = 'none';
+                retakeBtn.style.display = 'none';
+                preview.classList.remove('photo-captured');
+                
+                this.photoData = null;
+                this.startCamera();
+                this.updateProgress();
+            }
+
+            scanFingerprint() {
+                const scanner = document.getElementById('fingerprintScanner');
+                const status = document.getElementById('biometricStatus');
+                
+                scanner.classList.add('scanning');
+                status.textContent = 'Scanning fingerprint...';
+                
+                setTimeout(() => {
+                    scanner.classList.remove('scanning');
+                    this.biometricData = 'FP_' + Math.random().toString(36).substr(2, 9);
+                    status.textContent = 'Fingerprint captured successfully!';
+                    status.style.color = 'var(--success)';
+                    this.updateProgress();
+                    this.showNotification('Biometric data captured successfully!', 'success');
+                }, 2000);
+            }
+
+            updateProgress() {
+                const form = document.getElementById('applicationForm');
+                const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+                const filled = Array.from(inputs).filter(input => input.value.trim() !== '').length;
+                const hasPhoto = this.photoData !== null;
+                const hasBiometric = this.biometricData !== null;
+                
+                const total = inputs.length + 2; // +2 for photo and biometric
+                const completed = filled + (hasPhoto ? 1 : 0) + (hasBiometric ? 1 : 0);
+                const progress = (completed / total) * 100;
+                
+                document.getElementById('applicationProgress').style.width = progress + '%';
+                
+                const submitBtn = document.getElementById('submitApplication');
+                submitBtn.disabled = progress < 100;
+                
+                if (progress === 100) {
+                    submitBtn.disabled = false;
+                    this.showNotification('Application ready for submission!', 'success');
+                }
+            }
+
+            submitApplication() {
+                const formData = {
+                    id: this.generateLicenseNumber(),
+                    fullName: document.getElementById('fullName').value,
+                    dateOfBirth: document.getElementById('dateOfBirth').value,
+                    aadharNumber: document.getElementById('aadharNumber').value,
+                    phoneNumber: document.getElementById('phoneNumber').value,
+                    email: document.getElementById('email').value,
+                    licenseType: document.getElementById('licenseType').value,
+                    address: document.getElementById('address').value,
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    photo: this.photoData,
+                    biometric: this.biometricData,
+                    applicationDate: new Date().toISOString(),
+                    status: 'pending',
+                    theoryTest: { completed: false, score: 0 },
+                    practicalTest: { completed: false, score: 0 }
+                };
+
+                // Validate age
+                if (!this.validateAge()) {
+                    return;
+                }
+
+                this.licenses.push(formData);
+                this.saveData('licenses', this.licenses);
+                
+                this.showNotification('Application submitted successfully!', 'success');
+                this.resetApplicationForm();
+                this.renderLicensesList();
+                
+                // Auto switch to theory test tab
+                setTimeout(() => {
+                    showTab('test');
+                }, 2000);
+            }
+
+            resetApplicationForm() {
+                document.getElementById('applicationForm').reset();
+                document.getElementById('applicationProgress').style.width = '0%';
+                document.getElementById('submitApplication').disabled = true;
+                
+                // Reset photo
+                const video = document.getElementById('videoStream');
+                const canvas = document.getElementById('photoCanvas');
+                const placeholder = document.getElementById('cameraPlaceholder');
+                const preview = document.getElementById('cameraPreview');
+                
+                video.style.display = 'none';
+                canvas.style.display = 'none';
+                placeholder.style.display = 'block';
+                preview.classList.remove('photo-captured');
+                
+                // Reset biometric
+                document.getElementById('biometricStatus').textContent = 'Click to scan fingerprint';
+                document.getElementById('biometricStatus').style.color = '';
+                
+                this.photoData = null;
+                this.biometricData = null;
+                
+                if (this.videoStream) {
+                    this.videoStream.getTracks().forEach(track => track.stop());
+                }
+            }
+
+            startTest() {
+                this.currentTest = {
+                    startTime: Date.now(),
+                    questions: this.shuffleArray([...this.testQuestions]).slice(0, 20),
+                    answers: [],
+                    currentIndex: 0
+                };
+                
+                this.renderTestQuestion();
+            }
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            renderTestQuestion() {
+                const container = document.getElementById('testContainer');
+                const question = this.currentTest.questions[this.currentTest.currentIndex];
+                const progress = ((this.currentTest.currentIndex + 1) / this.currentTest.questions.length) * 100;
+                
+                document.getElementById('testProgress').style.width = progress + '%';
+                
+                container.innerHTML = `
+                    <div class="test-section">
+                        <h3>Question ${this.currentTest.currentIndex + 1} of ${this.currentTest.questions.length}</h3>
+                        <div class="test-question">
+                            <h4>${question.question}</h4>
+                            <div class="test-options">
+                                ${question.options.map((option, index) => `
+                                    <div class="test-option" onclick="selectAnswer(${index})" data-index="${index}">
+                                        ${String.fromCharCode(65 + index)}. ${option}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" disabled>
+                                ${this.currentTest.currentIndex === this.currentTest.questions.length - 1 ? 'Finish Test' : 'Next Question'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            selectAnswer(answerIndex) {
+                const options = document.querySelectorAll('.test-option');
+                options.forEach(option => option.classList.remove('selected'));
+                options[answerIndex].classList.add('selected');
+                
+                this.currentTest.answers[this.currentTest.currentIndex] = answerIndex;
+                document.getElementById('nextBtn').disabled = false;
+            }
+
+            nextQuestion() {
+                this.currentTest.currentIndex++;
+                
+                if (this.currentTest.currentIndex >= this.currentTest.questions.length) {
+                    this.finishTest();
+                } else {
+                    this.renderTestQuestion();
+                }
+            }
+
+            finishTest() {
+                const score = this.calculateTestScore();
+                const passed = score >= 16; // 80% pass rate
+                
+                const result = {
+                    score: score,
+                    totalQuestions: this.currentTest.questions.length,
+                    passed: passed,
+                    completedAt: new Date().toISOString(),
+                    timeTaken: Date.now() - this.currentTest.startTime
+                };
+                
+                this.testResults.push(result);
+                this.saveData('testResults', this.testResults);
+                
+                // Update license record if exists
+                const licenseId = this.getCurrentLicenseId();
+                if (licenseId) {
+                    const license = this.licenses.find(l => l.id === licenseId);
+                    if (license) {
+                        license.theoryTest = { completed: true, score: score, passed: passed };
+                        this.saveData('licenses', this.licenses);
+                    }
+                }
+                
+                this.displayTestResult(result);
+            }
+
+            calculateTestScore() {
+                let correct = 0;
+                this.currentTest.questions.forEach((question, index) => {
+                    if (this.currentTest.answers[index] === question.correct) {
+                        correct++;
+                    }
+                });
+                return correct;
+            }
+
+            displayTestResult(result) {
+                const container = document.getElementById('testContainer');
+                const percentage = (result.score / result.totalQuestions) * 100;
+                
+                container.innerHTML = `
+                    <div class="test-section">
+                        <div style="text-align: center;">
+                            <h2 style="color: ${result.passed ? 'var(--success)' : 'var(--error)'}">
+                                ${result.passed ? '✅ Test Passed!' : '❌ Test Failed'}
+                            </h2>
+                            <div style="font-size: 2rem; margin: 20px 0; color: var(--primary);">
+                                ${result.score}/${result.totalQuestions} (${percentage.toFixed(1)}%)
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: 30px;">
+                                ${result.passed ? 
+                                    'Congratulations! You can proceed to the practical test.' : 
+                                    'You need at least 16 correct answers to pass. Please try again.'}
+                            </p>
+                            <button class="btn btn-primary" onclick="retakeTest()">Take Test Again</button>
+                            ${result.passed ? '<button class="btn btn-success" onclick="showTab(\'practical\')">Proceed to Practical Test</button>' : ''}
+                        </div>
+                    </div>
+                `;
+                
+                this.showNotification(
+                    result.passed ? 'Theory test passed successfully!' : 'Theory test failed. Try again!', 
+                    result.passed ? 'success' : 'error'
+                );
+            }
+
+            retakeTest() {
+                this.currentTest = null;
+                document.getElementById('testProgress').style.width = '0%';
+                
+                const container = document.getElementById('testContainer');
+                container.innerHTML = `
+                    <div class="test-section">
+                        <h3>Test Instructions</h3>
+                        <ul style="margin-left: 20px; color: var(--text-secondary);">
+                            <li>Answer all 20 questions</li>
+                            <li>You need 16 correct answers to pass (80%)</li>
+                            <li>Each question has only one correct answer</li>
+                            <li>Time limit: 30 minutes</li>
+                        </ul>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="startTest()">Start Test</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updatePracticalScore() {
+                const checkboxes = ['vehicleCheck', 'reversePark', 'parallelPark', 'hillStart', 'emergencyStop', 'trafficRules', 'smoothDriving'];
+                const scores = [10, 15, 15, 10, 10, 20, 20];
+                let totalScore = 0;
+                
+                checkboxes.forEach((id, index) => {
+                    if (document.getElementById(id).checked) {
+                        totalScore += scores[index];
+                    }
+                });
+                
+                document.getElementById('practicalScore').textContent = totalScore;
+                document.getElementById('practicalProgress').style.width = totalScore + '%';
+                
+                const completeBtn = document.getElementById('completePractical');
+                completeBtn.disabled = totalScore < 70; // 70% to pass practical test
+                
+                if (totalScore >= 70) {
+                    completeBtn.style.background = 'var(--success)';
+                } else {
+                    completeBtn.style.background = 'var(--error)';
+                }
+            }
+
+            completePracticalTest() {
+                const score = parseInt(document.getElementById('practicalScore').textContent);
+                const passed = score >= 70;
+                
+                const licenseId = this.getCurrentLicenseId();
+                if (licenseId) {
+                    const license = this.licenses.find(l => l.id === licenseId);
+                    if (license) {
+                        license.practicalTest = { completed: true, score: score, passed: passed };
+                        
+                        // If both tests passed, update license status
+                        if (license.theoryTest.passed && passed) {
+                            license.status = 'approved';
+                            license.issueDate = new Date().toISOString().split('T')[0];
+                            const expiryDate = new Date();
+                            expiryDate.setFullYear(expiryDate.getFullYear() + 5);
+                            license.expiryDate = expiryDate.toISOString().split('T')[0];
+                        }
+                        
+                        this.saveData('licenses', this.licenses);
+                        this.renderLicensesList();
+                    }
+                }
+                
+                this.showNotification(
+                    passed ? 'Practical test passed! License approved.' : 'Practical test failed. Practice more and try again.', 
+                    passed ? 'success' : 'error'
+                );
+                
+                if (passed) {
+                    setTimeout(() => {
+                        showTab('card');
+                        this.generateLicenseCard();
+                    }, 2000);
+                }
+            }
+
+            getCurrentLicenseId() {
+                // In a real system, this would be based on logged-in user
+                // For demo, we'll use the most recent license
+                return this.licenses.length > 0 ? this.licenses[this.licenses.length - 1].id : null;
+            }
+
+            verifyLicense() {
+                const licenseNumber = document.getElementById('verifyLicense').value.trim();
+                const resultDiv = document.getElementById('verificationResult');
+                
+                if (!licenseNumber) {
+                    this.showNotification('Please enter a license number', 'error');
+                    return;
+                }
+                
+                const license = this.licenses.find(l => l.id === licenseNumber);
+                
+                if (license) {
+                    const status = this.getLicenseStatus(license);
+                    resultDiv.innerHTML = `
+                        <div style="margin-top: 20px; padding: 20px; background: var(--bg-tertiary); border-radius: 12px;">
+                            <h3>License Found ✅</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                                <div><strong>Name:</strong> ${license.fullName}</div>
+                                <div><strong>License Type:</strong> ${license.licenseType}</div>
+                                <div><strong>Issue Date:</strong> ${license.issueDate || 'Pending'}</div>
+                                <div><strong>Expiry Date:</strong> ${license.expiryDate || 'Pending'}</div>
+                                <div><strong>Status:</strong> <span class="status-badge status-${status.class}">${status.text}</span></div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div style="margin-top: 20px; padding: 20px; background: rgba(239, 68, 68, 0.1); border: 2px solid var(--error); border-radius: 12px; text-align: center;">
+                            <h3 style="color: var(--error);">License Not Found ❌</h3>
+                            <p>The license number you entered does not exist in our database.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            getLicenseStatus(license) {
+                if (license.status === 'pending') {
+                    return { class: 'expiring', text: 'Pending' };
+                }
+                
+                if (!license.expiryDate) {
+                    return { class: 'expiring', text: 'Processing' };
+                }
+                
+                const today = new Date();
+                const expiry = new Date(license.expiryDate);
+                const daysUntilExpiry = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+                
+                if (daysUntilExpiry < 0) {
+                    return { class: 'expired', text: 'Expired' };
+                } else if (daysUntilExpiry <= 30) {
+                    return { class: 'expiring', text: 'Expiring Soon' };
+                } else {
+                    return { class: 'valid', text: 'Valid' };
+                }
+            }
+
+            generateLicenseCard() {
+                const licenseId = this.getCurrentLicenseId();
+                if (!licenseId) {
+                    this.showNotification('No license found to generate card', 'error');
+                    return;
+                }
+                
+                const license = this.licenses.find(l => l.id === licenseId);
+                if (!license || license.status !== 'approved') {
+                    this.showNotification('License not approved yet', 'error');
+                    return;
+                }
+                
+                const container = document.getElementById('licenseCardContainer');
+                const qrCode = `QR:${license.id}`;
+                
+                container.innerHTML = `
+                    <div class="license-card-container">
+                        <div class="license-card">
+                            <div class="license-header">
+                                <div class="license-title">🇮🇳 DRIVING LICENSE</div>
+                                <div class="license-number">${license.id}</div>
+                            </div>
+                            
+                            <div class="license-content">
+                                <div class="license-photo">
+                                    ${license.photo ? 
+                                        `<img src="${license.photo}" alt="License Photo">` : 
+                                        '📷<br>Photo'
+                                    }
+                                </div>
+                                
+                                <div class="license-info">
+                                    <div class="license-field">
+                                        <label>Full Name</label>
+                                        <span>${license.fullName}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Date of Birth</label>
+                                        <span>${new Date(license.dateOfBirth).toLocaleDateString()}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>License Type</label>
+                                        <span>${license.licenseType.toUpperCase()}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Blood Group</label>
+                                        <span>${license.bloodGroup}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Issue Date</label>
+                                        <span>${new Date(license.issueDate).toLocaleDateString()}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Valid Until</label>
+                                        <span>${new Date(license.expiryDate).toLocaleDateString()}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Address</label>
+                                        <span>${license.address}</span>
+                                    </div>
+                                    
+                                    <div class="license-field">
+                                        <label>Phone</label>
+                                        <span>${license.phoneNumber}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="qr-code">
+                                QR<br>CODE<br>${license.id.slice(-6)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            downloadLicense() {
+                const licenseCard = document.querySelector('.license-card');
+                if (!licenseCard) {
+                    this.showNotification('No license card to download', 'error');
+                    return;
+                }
+                
+                // Simple download simulation
+                this.showNotification('License card download started!', 'success');
+                
+                // In a real application, you would use libraries like html2canvas or jsPDF
+                setTimeout(() => {
+                    this.showNotification('License card downloaded successfully!', 'success');
+                }, 2000);
+            }
+
+            printLicense() {
+                const licenseCard = document.querySelector('.license-card-container');
+                if (!licenseCard) {
+                    this.showNotification('No license card to print', 'error');
+                    return;
+                }
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.close();
+                printWindow.print();
+                printWindow.close();
+            }
+
+            renderLicensesList() {
+                const container = document.getElementById('licensesList');
+                if (!container) return;
+                
+                if (this.licenses.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No licenses found</p>';
+                    return;
+                }
+                
+                container.innerHTML = this.licenses.map(license => {
+                    const status = this.getLicenseStatus(license);
+                    return `
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div style="flex: 1;">
+                                    <h4 style="margin-bottom: 10px; color: var(--primary);">${license.fullName}</h4>
+                                    <p><strong>License #:</strong> ${license.id}</p>
+                                    <p><strong>Type:</strong> ${license.licenseType}</p>
+                                    <p><strong>Status:</strong> <span class="status-badge status-${status.class}">${status.text}</span></p>
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="viewLicense('${license.id}')">View Details</button>
+                                    <button class="btn btn-error" onclick="deleteLicense('${license.id}')">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            searchLicenses() {
+                const query = document.getElementById('searchLicenses').value.toLowerCase();
+                const filtered = this.licenses.filter(license => 
+                    license.fullName.toLowerCase().includes(query) ||
+                    license.id.toLowerCase().includes(query) ||
+                    license.licenseType.toLowerCase().includes(query)
+                );
+                
+                const container = document.getElementById('licensesList');
+                if (filtered.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No matching licenses found</p>';
+                    return;
+                }
+                
+                container.innerHTML = filtered.map(license => {
+                    const status = this.getLicenseStatus(license);
+                    return `
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div style="flex: 1;">
+                                    <h4 style="margin-bottom: 10px; color: var(--primary);">${license.fullName}</h4>
+                                    <p><strong>License #:</strong> ${license.id}</p>
+                                    <p><strong>Type:</strong> ${license.licenseType}</p>
+                                    <p><strong>Status:</strong> <span class="status-badge status-${status.class}">${status.text}</span></p>
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="viewLicense('${license.id}')">View Details</button>
+                                    <button class="btn btn-error" onclick="deleteLicense('${license.id}')">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            viewLicense(licenseId) {
+                const license = this.licenses.find(l => l.id === licenseId);
+                if (!license) return;
+                
+                const status = this.getLicenseStatus(license);
+                alert(`
+License Details:
+━━━━━━━━━━━━━━━━━━━━━━━━━
+Name: ${license.fullName}
+License Number: ${license.id}
+Type: ${license.licenseType}
+Date of Birth: ${new Date(license.dateOfBirth).toLocaleDateString()}
+Phone: ${license.phoneNumber}
+Email: ${license.email}
+Address: ${license.address}
+Blood Group: ${license.bloodGroup}
+Status: ${status.text}
+Application Date: ${new Date(license.applicationDate).toLocaleDateString()}
+${license.issueDate ? 'Issue Date: ' + new Date(license.issueDate).toLocaleDateString() : ''}
+${license.expiryDate ? 'Expiry Date: ' + new Date(license.expiryDate).toLocaleDateString() : ''}
+
+Theory Test: ${license.theoryTest?.completed ? `Passed (${license.theoryTest.score}/20)` : 'Not completed'}
+Practical Test: ${license.practicalTest?.completed ? `Passed (${license.practicalTest.score}/100)` : 'Not completed'}
+                `);
+            }
+
+            deleteLicense(licenseId) {
+                if (confirm('Are you sure you want to delete this license?')) {
+                    this.licenses = this.licenses.filter(l => l.id !== licenseId);
+                    this.saveData('licenses', this.licenses);
+                    this.renderLicensesList();
+                    this.showNotification('License deleted successfully', 'success');
+                }
+            }
+
+            exportData() {
+                const data = {
+                    licenses: this.licenses,
+                    testResults: this.testResults,
+                    exportDate: new Date().toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `licenses_export_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showNotification('Data exported successfully!', 'success');
+            }
+
+            clearAllData() {
+                if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                    this.licenses = [];
+                    this.testResults = [];
+                    this.saveData('licenses', []);
+                    this.saveData('testResults', []);
+                    this.renderLicensesList();
+                    this.resetApplicationForm();
+                    this.showNotification('All data cleared successfully', 'success');
+                }
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Global instance
+        let licenseSystem;
+
+        // Global functions for HTML event handlers
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function validateAge() {
+            return licenseSystem.validateAge();
+        }
+
+        function updateAgeRequirement() {
+            licenseSystem.updateAgeRequirement();
+        }
+
+        function startCamera() {
+            licenseSystem.startCamera();
+        }
+
+        function capturePhoto() {
+            licenseSystem.capturePhoto();
+        }
+
+        function retakePhoto() {
+            licenseSystem.retakePhoto();
+        }
+
+        function scanFingerprint() {
+            licenseSystem.scanFingerprint();
+        }
+
+        function startTest() {
+            licenseSystem.startTest();
+        }
+
+        function selectAnswer(index) {
+            licenseSystem.selectAnswer(index);
+        }
+
+        function nextQuestion() {
+            licenseSystem.nextQuestion();
+        }
+
+        function retakeTest() {
+            licenseSystem.retakeTest();
+        }
+
+        function updatePracticalScore() {
+            licenseSystem.updatePracticalScore();
+        }
+
+        function completePracticalTest() {
+            licenseSystem.completePracticalTest();
+        }
+
+        function verifyLicense() {
+            licenseSystem.verifyLicense();
+        }
+
+        function downloadLicense() {
+            licenseSystem.downloadLicense();
+        }
+
+        function printLicense() {
+            licenseSystem.printLicense();
+        }
+
+        function searchLicenses() {
+            licenseSystem.searchLicenses();
+        }
+
+        function viewLicense(id) {
+            licenseSystem.viewLicense(id);
+        }
+
+        function deleteLicense(id) {
+            licenseSystem.deleteLicense(id);
+        }
+
+        function exportData() {
+            licenseSystem.exportData();
+        }
+
+        function clearAllData() {
+            licenseSystem.clearAllData();
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            licenseSystem = new AdvancedLicenseSystem();
+            
+            // Set up form submission
+            document.getElementById('applicationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                licenseSystem.submitApplication();
+            });
+            
+            // Monitor form changes for progress updates
+            document.getElementById('applicationForm').addEventListener('input', function() {
+                licenseSystem.updateProgress();
+            });
+            
+            document.getElementById('applicationForm').addEventListener('change', function() {
+                licenseSystem.updateProgress();
+            });
+        });
+
+        // Add some demo data for testing
+        window.addEventListener('load', function() {
+            // Add sample license for demo
+            if (licenseSystem.licenses.length === 0) {
+                const sampleLicense = {
+                    id: 'DL123456789',
+                    fullName: 'John Doe',
+                    dateOfBirth: '1995-05-15',
+                    aadharNumber: '1234-5678-9012',
+                    phoneNumber: '+91-9876543210',
+                    email: 'john.doe@email.com',
+                    licenseType: 'car',
+                    address: '123 Main Street, City, State - 123456',
+                    bloodGroup: 'O+',
+                    photo: null,
+                    biometric: 'FP_sample123',
+                    applicationDate: new Date('2024-01-15').toISOString(),
+                    issueDate: '2024-02-01',
+                    expiryDate: '2029-02-01',
+                    status: 'approved',
+                    theoryTest: { completed: true, score: 18, passed: true },
+                    practicalTest: { completed: true, score: 85, passed: true }
+                };
+                
+                
+                licenseSystem.licenses.push(sampleLicense);
+                licenseSystem.saveData('licenses', licenseSystem.licenses);
+                licenseSystem.renderLicensesList();
+            }
+        });
+    </script>
+</body>
+</html>write(`
+                    <html>
+                        <head>
+                            <title>Driving License</title>
+                            <style>
+                                body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+                                .license-card-container { margin: 0 auto; max-width: 600px; }
+                            </style>
+                        </head>
+                        <body>
+                            ${licenseCard.outerHTML}
+                        </body>
+                    </html>
+                `);
+                printWindow.document.
